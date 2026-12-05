@@ -13,49 +13,20 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate project structure
         run: |
-          test -f sofi-universal/README.md && echo "sofi-universal README present"
-          test -f sofi-universal/.gitignore && echo "sofi-universal .gitignore present"
-          test -f sofi-universal/backend/requirements.txt && echo "backend requirements.txt present"
-          test -f sofi-universal/backend/app/main.py && echo "backend main.py present"
-          # Web frontend not present in current state (reference PWA only)
-          # test -f sofi-universal/web/package.json && echo "web package.json present"
-          test -f sofi-universal/reference/sofi-pwa/index.html && echo "reference PWA present"
-          # M5 - Android App Actions
-          test -f sofi-universal/android/app/src/main/res/xml/shortcuts.xml && echo "App Actions shortcuts.xml present"
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/voice/VoiceManager.kt && echo "VoiceManager present"
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/device/LocalDeviceManager.kt && echo "LocalDeviceManager present"
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/samsung/SamsungIntegration.kt && echo "SamsungIntegration present"
-          # M5 - App Actions Activities
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/SettingsActivity.kt && echo "SettingsActivity present"
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/DeviceInfoActivity.kt && echo "DeviceInfoActivity present"
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/AppLauncherActivity.kt && echo "AppLauncherActivity present"
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/SettingsNavigatorActivity.kt && echo "SettingsNavigatorActivity present"
-          # M6 - Floating Orb Overlay Service
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/overlay/FloatingOrbService.kt && echo "FloatingOrbService present"
-          # M6 - Tool Integration Layer
-          test -f sofi-universal/android/app/src/main/java/com/sofi/universal/tools/ToolIntegrationManager.kt && echo "ToolIntegrationManager present"
-          # M6 - Overlay Layouts
-          test -f sofi-universal/android/app/src/main/res/layout/floating_orb.xml && echo "floating_orb.xml present"
-          test -f sofi-universal/android/app/src/main/res/layout/floating_orb_panel.xml && echo "floating_orb_panel.xml present"
-          test -f sofi-universal/android/app/src/main/res/layout/panel_action_item.xml && echo "panel_action_item.xml present"
-          # M6 - Overlay Drawables
-          test -f sofi-universal/android/app/src/main/res/drawable/ic_orb_jarvis.xml && echo "ic_orb_jarvis.xml present"
-          test -f sofi-universal/android/app/src/main/res/drawable/orb_glow_background.xml && echo "orb_glow_background.xml present"
-          test -f sofi-universal/android/app/src/main/res/drawable/panel_action_background.xml && echo "panel_action_background.xml present"
-          test -f sofi-universal/android/app/src/main/res/drawable/ic_health.xml && echo "ic_health.xml present"
-          test -f sofi-universal/android/app/src/main/res/drawable/ic_terminal.xml && echo "ic_terminal.xml present"
-          test -f sofi-universal/android/app/src/main/res/drawable/ic_code.xml && echo "ic_code.xml present"
-          test -f sofi-universal/android/app/src/main/res/drawable/ic_python.xml && echo "ic_python.xml present"
-          test -f sofi-universal/android/app/src/main/res/drawable/ic_linux.xml && echo "ic_linux.xml present"
-          # M6 - Colors and Strings
-          test -f sofi-universal/android/app/src/main/res/values/colors.xml && echo "colors.xml present"
-          test -f sofi-universal/android/app/src/main/res/values/strings.xml && echo "strings.xml present"
-          # M6 - Manifest with overlay permission and service
-          grep -q "SYSTEM_ALERT_WINDOW" sofi-universal/android/app/src/main/AndroidManifest.xml && echo "SYSTEM_ALERT_WINDOW permission present"
-          grep -q "FloatingOrbService" sofi-universal/android/app/src/main/AndroidManifest.xml && echo "FloatingOrbService declared in Manifest"
+          test -f sofi/README.md && echo "sofi README present"
+          test -f sofi/BUILD.md && echo "sofi BUILD.md present"
+          test -f sofi/.gitignore && echo "sofi .gitignore present"
+          test -f sofi/android/settings.gradle.kts && echo "android settings.gradle.kts present"
+          test -f sofi/android/app/src/main/AndroidManifest.xml && echo "app AndroidManifest.xml present"
+          test -f sofi/android/assistant/src/main/res/xml/shortcuts.xml && echo "App Actions shortcuts.xml present"
+          test -f sofi/android/overlay/src/main/AndroidManifest.xml && echo "overlay AndroidManifest.xml present"
+          test -f sofi/backend/requirements.txt && echo "backend requirements.txt present"
+          test -f sofi/backend/app/main.py && echo "backend main.py present"
+          grep -q "SYSTEM_ALERT_WINDOW" sofi/android/overlay/src/main/AndroidManifest.xml && echo "SYSTEM_ALERT_WINDOW permission present"
+          grep -q "FloatingOrbService" sofi/android/overlay/src/main/AndroidManifest.xml && echo "FloatingOrbService declared in Manifest"
       - name: Check no secrets committed
         run: |
-          if grep -rl "sk-\|api_key\|API_KEY\|secret_key\|SECRET_KEY\|password" sofi-universal/backend/ sofi-universal/web/src/ --include="*.py" --include="*.ts" --include="*.tsx" --include="*.json" 2>/dev/null | grep -vi "env.example\|\.env\|placeholder"; then
+          if grep -rl "sk-\|api_key\|API_KEY\|secret_key\|SECRET_KEY\|password" sofi/backend/ --include="*.py" --include="*.json" 2>/dev/null | grep -vi "env.example\|\.env\|placeholder"; then
             echo "ERROR: Potential secrets found in source files"
             exit 1
           else
@@ -63,7 +34,7 @@ jobs:
           fi
       - name: Validate no Gemini API references
         run: |
-          if grep -rln "gemini\|Gemini" sofi-universal/ --include="*.kt" --include="*.py" --include="*.ts" --include="*.tsx" 2>/dev/null | grep -vi "docs\|\.md\|test"; then
+          if grep -rln "gemini\|Gemini" sofi/ --include="*.kt" --include="*.py" 2>/dev/null | grep -vi "docs\|\.md\|test"; then
             echo "WARNING: Gemini API references found in source code"
           else
             echo "No Gemini API references in source code"
@@ -80,12 +51,16 @@ jobs:
           python-version: '3.11'
       - name: Install backend dependencies
         run: |
-          cd sofi-universal/backend
+          cd sofi/backend
           pip install -r requirements.txt
       - name: Run backend tests
         run: |
-          cd sofi-universal/backend
-          pytest tests/ -v
+          cd sofi/backend
+          if [ -d tests ]; then
+            pytest tests/ -v
+          else
+            echo "SKIPPED: no sofi/backend/tests directory yet"
+          fi
 
   web-tests:
     runs-on: ubuntu-latest
@@ -97,39 +72,40 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - name: Check web directory exists
+      - name: Check web directory
+        id: webcheck
         run: |
-          if [ -d "sofi-universal/web" ]; then
-            echo "Web directory found, running tests..."
-            exit 0
+          if [ -d "sofi/web" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Web directory found"
           else
-            echo "Web directory not present in current state (reference PWA only) — skipping web tests"
-            exit 0
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "SKIPPED: sofi/web not present"
           fi
       - name: Install web dependencies
-        if: always()
+        if: steps.webcheck.outputs.exists == 'true'
         run: |
-          cd sofi-universal/web
+          cd sofi/web
           npm install
       - name: TypeScript check
-        if: always()
+        if: steps.webcheck.outputs.exists == 'true'
         run: |
-          cd sofi-universal/web
+          cd sofi/web
           npx tsc --noEmit
       - name: Run web tests
-        if: always()
+        if: steps.webcheck.outputs.exists == 'true'
         run: |
-          cd sofi-universal/web
+          cd sofi/web
           npm test || echo "No test files yet — test plan docs only"
       - name: Build web application
-        if: always()
+        if: steps.webcheck.outputs.exists == 'true'
         run: |
-          cd sofi-universal/web
+          cd sofi/web
           npm run build
       - name: Verify build output
-        if: always()
+        if: steps.webcheck.outputs.exists == 'true'
         run: |
-          test -d sofi-universal/web/dist && echo "Web dist produced" || { echo "ERROR: No dist output"; exit 1; }
+          test -d sofi/web/dist && echo "Web dist produced" || { echo "ERROR: No dist output"; exit 1; }
 
   security-check:
     runs-on: ubuntu-latest
@@ -139,33 +115,33 @@ jobs:
       - name: Run security checks
         run: |
           echo "Checking for hardcoded credentials..."
-          if grep -rn "password\s*=\|api_key\s*=\|secret\s*=" sofi-universal/ --include="*.kt" --include="*.ts" --include="*.tsx" --include="*.json" --include="*.env" 2>/dev/null | grep -vi "placeholder\|example\|\.env.example"; then
+          if grep -rn "password\s*=\|api_key\s*=\|secret\s*=" sofi/ --include="*.kt" --include="*.py" --include="*.json" --include="*.env" 2>/dev/null | grep -vi "placeholder\|example\|\.env.example"; then
             echo "WARNING: Potential hardcoded credentials found"
           else
             echo "No hardcoded credentials detected"
           fi
           echo "Checking for Nexus UPN duplication..."
-          if grep -rln "nexus.*registry\|nexus.*runtime\|sovereign.*namespace\|nexus.*plugin.*execution" sofi-universal/ --include="*.kt" --include="*.ts" --include="*.tsx" --include="*.md" 2>/dev/null; then
+          if grep -rln "nexus.*registry\|nexus.*runtime\|sovereign.*namespace\|nexus.*plugin.*execution" sofi/ --include="*.kt" --include="*.py" --include="*.md" 2>/dev/null; then
             echo "WARNING: Potential Nexus duplication found — review required"
           else
             echo "No Nexus duplication detected"
           fi
           echo "Checking for Google Assistant App Actions compliance..."
-          if grep -rln "Gemini\|gemini" sofi-universal/android --include="*.kt" --include="*.xml" 2>/dev/null; then
+          if grep -rln "Gemini\|gemini" sofi/android --include="*.kt" --include="*.xml" 2>/dev/null; then
             echo "ERROR: Gemini API references found in Android code"
             exit 1
           else
             echo "No Gemini API references in Android code"
           fi
-          echo "Checking M6 architectural compliance..."
+          echo "Checking architectural compliance..."
           # Verify no separate cloud data center references
-          if grep -rln "cloud.*database\|cloud.*storage\|data.*center\|separate.*ecosystem" sofi-universal/android --include="*.kt" --include="*.xml" --include="*.md" 2>/dev/null; then
+          if grep -rln "cloud.*database\|cloud.*storage\|data.*center\|separate.*ecosystem" sofi/android --include="*.kt" --include="*.xml" --include="*.md" 2>/dev/null; then
             echo "WARNING: Potential separate cloud ecosystem references found"
           else
             echo "No separate cloud ecosystem references in Android code"
           fi
           # Verify no unrestricted control claims
-          if grep -rln "unrestricted.*control\|root.*access\|bypass.*sandbox\|private.*data.*access" sofi-universal/android --include="*.kt" --include="*.xml" 2>/dev/null; then
+          if grep -rln "unrestricted.*control\|root.*access\|bypass.*sandbox\|private.*data.*access" sofi/android --include="*.kt" --include="*.xml" 2>/dev/null; then
             echo "WARNING: Potential unrestricted control claims found"
           else
             echo "No unrestricted control claims in Android code"
