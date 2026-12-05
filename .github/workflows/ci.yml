@@ -26,18 +26,64 @@ jobs:
           grep -q "FloatingOrbService" sofi/android/overlay/src/main/AndroidManifest.xml && echo "FloatingOrbService declared in Manifest"
       - name: Check no secrets committed
         run: |
-          if grep -rl "sk-\|api_key\|API_KEY\|secret_key\|SECRET_KEY\|password" sofi/backend/ --include="*.py" --include="*.json" 2>/dev/null | grep -vi "env.example\|\.env\|placeholder"; then
-            echo "ERROR: Potential secrets found in source files"
-            exit 1
+          # Detect hardcoded credential VALUES (quoted or unquoted) and private-key
+          # material. Case-insensitive. Prints FILENAMES only, never the value.
+          FILES='--include=*.py --include=*.kt --include=*.json --include=*.env --include=*.yml --include=*.yaml --include=*.properties --include=*.pem --include=*.key'
+
+          find_secrets() {
+            local dir="$1" hits pk
+            hits=$(grep -rEin '(api[_-]?key|secret|password|passwd|pwd|token)[[:space:]]*[:=][[:space:]]*("[^"]+"|'\''[^'\'']+'\''|[^[:space:]"'\'']+)' "$dir" $FILES 2>/dev/null \
+              | grep -viE 'placeholder|example|your[-_]?|changeme|dummy|xxx|<[^>]+>|[$][{]|os\.getenv|getenv|os\.environ|settings\.|:[[:space:]]*(str|int|bool|float|bytes|Any|Optional|List|Dict|Tuple|Set|Union)[[:space:]]*=' || true)
+            if [ -n "$hits" ]; then
+              echo "$hits" | cut -d: -f1 | sort -u
+              return 1
+            fi
+            pk=$(grep -rEin 'BEGIN [A-Z ]*PRIVATE KEY' "$dir" $FILES 2>/dev/null || true)
+            if [ -n "$pk" ]; then
+              echo "$pk" | cut -d: -f1 | sort -u
+              return 1
+            fi
+            return 0
+          }
+
+          # --- Self-tests with synthetic dummy values (never real credentials) ---
+          expect_pass() {
+            local d; d=$(mktemp -d); printf '%s\n' "$1" > "$d/f.env"
+            if find_secrets "$d" >/dev/null 2>&1; then echo "PASS (expected): $2"; else echo "SELFTEST FAIL: $2 should PASS"; rm -rf "$d"; exit 1; fi
+            rm -rf "$d"
+          }
+          expect_detect() {
+            local d; d=$(mktemp -d); printf '%s\n' "$1" > "$d/f.env"
+            if find_secrets "$d" >/dev/null 2>&1; then echo "SELFTEST FAIL: $2 should be DETECTED"; rm -rf "$d"; exit 1; fi
+            echo "DETECT (expected): $2"; rm -rf "$d"
+          }
+          expect_detect 'GROQ_API_KEY="synthetic_fake_secret_123"'            'double-quoted value'
+          expect_detect "GROQ_API_KEY='synthetic_fake_secret_123'"            'single-quoted value'
+          expect_detect 'GROQ_API_KEY=synthetic_fake_secret_123'              'unquoted value'
+          expect_detect 'api_key: synthetic_fake_secret_123'                  'colon assignment'
+          expect_detect '-----BEGIN RSA PRIVATE KEY-----'                     'private-key marker'
+          expect_detect 'groq_api_key="synthetic_fake_secret_123"'            'case-insensitive name'
+          expect_pass   'GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}'            'github secrets expression'
+          expect_pass   'GROQ_API_KEY='                                       'empty value'
+          expect_pass   'GROQ_API_KEY=YOUR_API_KEY_HERE'                      'placeholder value'
+          expect_pass   'password = settings.groq_api_key'                    'settings reference'
+          expect_pass   'key = os.getenv("GROQ_API_KEY")'                     'env-var reference'
+          expect_pass   'groq_api_key: str = ""'                              'type-annotated empty'
+
+          # --- Real scan of the active sofi/ project ---
+          if find_secrets sofi/ ; then
+            echo "No hardcoded secrets detected in sofi/"
           else
-            echo "No secrets detected in source files"
+            echo "ERROR: Potential hardcoded secrets found (filenames above)"
+            exit 1
           fi
       - name: Validate no Gemini API references
         run: |
-          if grep -rln "gemini\|Gemini" sofi/ --include="*.kt" --include="*.py" 2>/dev/null | grep -vi "docs\|\.md\|test"; then
-            echo "WARNING: Gemini API references found in source code"
+          # Detect actual Gemini Developer API integration, not the word "Gemini".
+          if grep -rEin "generativelanguage|google\.generativeai|genai|gemini-[a-z0-9.-]+|GEMINI_API_KEY|gemini_api_key|class .*Gemini.*Provider" sofi/ --include="*.kt" --include="*.py" 2>/dev/null | grep -viE "no gemini|not gemini|no custom model|prohibit|forbidden|docs|\.md|test"; then
+            echo "WARNING: Gemini API integration references found in source code"
           else
-            echo "No Gemini API references in source code"
+            echo "No Gemini API integration in source code"
           fi
 
   backend-tests:
@@ -126,12 +172,30 @@ jobs:
           else
             echo "No Nexus duplication detected"
           fi
-          echo "Checking for Google Assistant App Actions compliance..."
-          if grep -rln "Gemini\|gemini" sofi/android --include="*.kt" --include="*.xml" 2>/dev/null; then
-            echo "ERROR: Gemini API references found in Android code"
+          echo "Checking for Google Assistant App Actions compliance (Gemini Developer API prohibited)..."
+          # Detect real Gemini Developer API integration only; ignore "no Gemini" docs,
+          # Assistant App Actions, and prohibition comments.
+          gemini_detect() {
+            grep -rEin "generativelanguage|google\.generativeai|genai|gemini-[a-z0-9.-]+|GEMINI_API_KEY|gemini_api_key|class .*Gemini.*Provider" "$1" --include="*.kt" --include="*.py" --include="*.xml" 2>/dev/null \
+              | grep -viE "no gemini|not gemini|no custom model|prohibit|forbidden" || true
+          }
+          # Self-tests (synthetic only)
+          gtest_pass() { local d; d=$(mktemp -d); printf '%s\n' "$1" > "$d/f.kt"; if [ -z "$(gemini_detect "$d")" ]; then echo "PASS (expected): $2"; else echo "SELFTEST FAIL: $2 should PASS"; rm -rf "$d"; exit 1; fi; rm -rf "$d"; }
+          gtest_detect() { local d; d=$(mktemp -d); printf '%s\n' "$1" > "$d/f.kt"; if [ -n "$(gemini_detect "$d")" ]; then echo "DETECT (expected): $2"; else echo "SELFTEST FAIL: $2 should be DETECTED"; rm -rf "$d"; exit 1; fi; rm -rf "$d"; }
+          gtest_pass '// No Gemini, no custom model' 'no-Gemini comment'
+          gtest_pass '// Google Assistant App Actions integration' 'Assistant App Actions'
+          gtest_pass 'class GroqProvider' 'Groq provider'
+          gtest_pass 'class HermesProvider' 'Hermes provider'
+          gtest_detect 'import com.google.generativeai.GenerativeModel' 'Gemini SDK import'
+          gtest_detect 'val url = "https://generativelanguage.googleapis.com/v1beta"' 'Generative Language endpoint'
+          gtest_detect 'GEMINI_API_KEY = "x"' 'Gemini API-key config'
+          gtest_detect 'model = "gemini-1.5-pro"' 'Gemini model id'
+          if [ -n "$(gemini_detect sofi/android)" ]; then
+            echo "ERROR: Gemini Developer API integration found in Android code"
+            gemini_detect sofi/android | cut -d: -f1 | sort -u
             exit 1
           else
-            echo "No Gemini API references in Android code"
+            echo "No Gemini Developer API integration in Android code"
           fi
           echo "Checking architectural compliance..."
           # Verify no separate cloud data center references
