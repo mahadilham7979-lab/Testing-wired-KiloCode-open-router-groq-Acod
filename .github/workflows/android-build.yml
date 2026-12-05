@@ -1,0 +1,67 @@
+name: SOFI Android Build
+
+on:
+  push:
+    branches: [ "kilo/humble-domino-xzw", "main" ]
+    paths:
+      - "sofi/android/**"
+      - ".github/workflows/android-build.yml"
+  pull_request:
+    branches: [ "kilo/humble-domino-xzw", "main" ]
+    paths:
+      - "sofi/android/**"
+      - ".github/workflows/android-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build debug APK (JDK 17 · Gradle 8.2.1 · SDK 34)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sofi/android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK Platform 34 + Build Tools
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sofi-debug-apk
+          path: sofi/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace --no-daemon
+
+      - name: Upload build/test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sofi-build-reports
+          path: |
+            sofi/android/app/build/reports/
+            sofi/android/**/build/outputs/logs/
+          if-no-files-found: ignore
