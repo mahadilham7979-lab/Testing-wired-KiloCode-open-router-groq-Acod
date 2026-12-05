@@ -9,13 +9,13 @@ object AssistantIntents {
     data class Intent(val action: String, val slots: Map<String, String>)
 
     private val rules: List<Pair<Regex, (MatchResult) -> Intent>> = listOf(
-        Regex("(?:open|launch)\\s+(\\w+)", IGNORE_CASE) to { m ->
+        Regex("(?:open|launch)\\s+(\\w+)", RegexOption.IGNORE_CASE) to { m ->
             Intent("open_app", mapOf("app" to m.groupValues[1]))
         },
-        Regex("(?:set|change)\\s+wallpaper", IGNORE_CASE) to {
+        Regex("(?:set|change)\\s+wallpaper", RegexOption.IGNORE_CASE) to {
             Intent("set_wallpaper", emptyMap())
         },
-        Regex("device\\s+info", IGNORE_CASE) to {
+        Regex("device\\s+info", RegexOption.IGNORE_CASE) to {
             Intent("device_info", emptyMap())
         },
     )
