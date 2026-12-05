@@ -1,0 +1,21 @@
+# Android
+android/build/
+android/**/build/
+*.apk
+*.aab
+local.properties
+*.keystore
+*.jks
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+backend/.env
+
+# OS/IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.log

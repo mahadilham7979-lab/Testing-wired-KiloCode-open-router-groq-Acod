@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Google Assistant App Actions entry point. This is the ONLY Google
+      Assistant integration: standard App Actions, no Gemini, no custom model.
+    -->
+    <application>
+        <activity
+            android:name="com.sofi.universal.assistant.AppActionsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sofi" android:host="action" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
