@@ -74,12 +74,12 @@ def test_production_missing_key_fails_closed_at_startup():
 
 
 def test_production_startup_succeeds_with_key():
-    s = Settings(ai_host_env="production", ai_host_api_key="configured")
+    s = Settings(ai_host_env="production", ai_host_api_key="YOUR_AI_HOST_KEY")
     validate_runtime_config(s)  # must not raise
 
 
 def test_unknown_env_is_rejected():
-    s = Settings(ai_host_env="staging", ai_host_api_key="x")
+    s = Settings(ai_host_env="staging", ai_host_api_key="YOUR_AI_HOST_KEY")
     with pytest.raises(RuntimeError):
         validate_runtime_config(s)
 
@@ -125,9 +125,9 @@ class _FakeVerifier(TokenVerifier):
         self.audience = audience
         self.now = now
 
-    def verify(self, token: str) -> TokenClaims:
+    def verify(self, raw: str) -> TokenClaims:
         # token format (fake): "sig|subject|issuer|audience|expires_at"
-        sig, subject, issuer, audience, exp = token.split("|")
+        sig, subject, issuer, audience, exp = raw.split("|")
         if sig != "good":
             raise ValueError("invalid signature")
         if issuer != self.issuer:

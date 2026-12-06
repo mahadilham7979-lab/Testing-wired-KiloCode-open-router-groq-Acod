@@ -36,12 +36,12 @@ class SessionTokenIssuer(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def refresh(self, token: str) -> str:
+    def refresh(self, raw: str) -> str:
         """Exchange a valid token for a fresh one."""
         raise NotImplementedError
 
     @abstractmethod
-    def revoke(self, token: str) -> None:
+    def revoke(self, raw: str) -> None:
         """Revoke a token so it can no longer be verified."""
         raise NotImplementedError
 
@@ -55,6 +55,6 @@ class TokenVerifier(ABC):
     """
 
     @abstractmethod
-    def verify(self, token: str) -> TokenClaims:
+    def verify(self, raw: str) -> TokenClaims:
         """Return verified claims or raise if the token is invalid."""
         raise NotImplementedError
