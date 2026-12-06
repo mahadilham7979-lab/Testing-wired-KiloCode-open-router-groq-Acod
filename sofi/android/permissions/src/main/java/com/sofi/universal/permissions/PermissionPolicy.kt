@@ -18,6 +18,7 @@ object PermissionPolicy {
         Spec("voice.listen", Risk.SENSITIVE, "Listen to voice input"),
         Spec("assistant.actions", Risk.NORMAL, "Handle Google Assistant App Actions"),
         Spec("samsung.api", Risk.NORMAL, "Use Samsung official device APIs"),
+        Spec("ai_host.complete", Risk.SENSITIVE, "Send a prompt to the AI host backend"),
         Spec("tool.exec", Risk.RESTRICTED, "Execute an external tool integration"),
     )
 

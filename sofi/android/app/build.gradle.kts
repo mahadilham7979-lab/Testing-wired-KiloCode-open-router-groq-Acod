@@ -13,6 +13,10 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+
+        // AI Host backend base URL. Empty by default -> AI host disabled and no
+        // network request is made. Set a non-empty https:// URL for real builds.
+        buildConfigField("String", "AI_HOST_BASE_URL", "\"\"")
     }
 
     buildTypes {
@@ -30,7 +34,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
     kotlinOptions { jvmTarget = "1.8" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.8" }
 }
 

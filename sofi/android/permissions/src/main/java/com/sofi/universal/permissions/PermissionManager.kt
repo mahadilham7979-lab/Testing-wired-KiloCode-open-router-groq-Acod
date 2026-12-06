@@ -5,13 +5,13 @@ import android.content.Context
 /**
  * Strict default-deny permission manager. Nothing is granted silently.
  */
-class PermissionManager(context: Context) {
+class PermissionManager(context: Context) : PermissionChecker {
 
     private val appContext = context.applicationContext
     private val granted = mutableSetOf<String>()
     private val approvals = mutableMapOf<String, Long>()
 
-    fun isGranted(id: String): Boolean {
+    override fun isGranted(id: String): Boolean {
         val spec = PermissionPolicy.spec(id) ?: return false
         if (id !in granted) return false
         return when (spec.risk) {
