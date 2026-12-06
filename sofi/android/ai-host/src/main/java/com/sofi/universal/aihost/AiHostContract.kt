@@ -19,10 +19,30 @@ interface AiHostContract {
     val isAuthAvailable: Boolean
 
     /**
-     * Request a completion. No credential is passed by the caller; the client
-     * attaches a short-lived token from its trusted [SessionTokenProvider].
+     * Single-shot completion. Convenience that delegates to [chat] with a
+     * system (optional) + user message.
      */
     suspend fun complete(prompt: String, system: String?): AiHostReply
+
+    /**
+     * Multi-turn completion over an ordered message list. No credential is
+     * passed by the caller; the client attaches a short-lived token from its
+     * trusted [SessionTokenProvider].
+     */
+    suspend fun chat(messages: List<ChatMessage>): AiHostReply
+}
+
+/**
+ * A single conversation turn. [role] is one of "system" | "user" | "assistant".
+ * Content is bounded by the transport/store; invalid roles are rejected at
+ * construction so bad data cannot enter the transcript.
+ */
+data class ChatMessage(val role: String, val content: String) {
+    init {
+        require(role == "system" || role == "user" || role == "assistant") {
+            "Invalid chat role: $role"
+        }
+    }
 }
 
 data class AiHostReply(val text: String, val provider: String, val model: String)

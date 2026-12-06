@@ -17,6 +17,11 @@ import com.sofi.universal.permissions.PermissionChecker
  * - Success -> Success(text, {provider, model}).
  * - Transport failure -> Failure with a sanitized message (never crashes).
  *
+ * The client supports multi-turn [AiHostContract.chat]; this module keeps the
+ * single-shot "complete" command and the same permission + authentication gates.
+ * Local transcript management lives in [ConversationModule] and never sends
+ * network requests.
+ *
  * Security: no credential is read from [args]. The token is attached by the
  * client from its trusted SessionTokenProvider.
  */

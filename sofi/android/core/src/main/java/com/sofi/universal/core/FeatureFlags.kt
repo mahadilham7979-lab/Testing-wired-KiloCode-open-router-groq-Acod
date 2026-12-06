@@ -69,6 +69,7 @@ class FeatureFlags private constructor(context: Context) {
         const val SAMSUNG_INTEGRATION = "samsung_integration"
 
         const val AI_HOST_MODULE = "ai_host_module"
+        const val CONVERSATION_MODULE = "conversation_module"
 
         const val TOOL_INTEGRATIONS = "tool_integrations"
         const val TERMUX_INTEGRATION = "termux_integration"
@@ -103,6 +104,7 @@ class FeatureFlags private constructor(context: Context) {
             APP_ACTIONS to true,
             SAMSUNG_INTEGRATION to true,
         AI_HOST_MODULE to true,
+        CONVERSATION_MODULE to false,
             TOOL_INTEGRATIONS to true,
             TERMUX_INTEGRATION to true,
             ACODE_INTEGRATION to true,

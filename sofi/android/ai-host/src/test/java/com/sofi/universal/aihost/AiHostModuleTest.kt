@@ -29,6 +29,11 @@ class AiHostModuleTest {
             error?.let { throw it }
             return reply ?: AiHostReply("ok", "fake", "fake-model")
         }
+
+        override suspend fun chat(messages: List<ChatMessage>): AiHostReply {
+            error?.let { throw it }
+            return reply ?: AiHostReply("ok", "fake", "fake-model")
+        }
     }
 
     private class FakePerms(private val granted: Boolean) : PermissionChecker {
