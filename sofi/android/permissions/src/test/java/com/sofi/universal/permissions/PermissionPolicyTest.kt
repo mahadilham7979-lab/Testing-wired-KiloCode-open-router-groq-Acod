@@ -16,6 +16,28 @@ class PermissionPolicyTest {
     }
 
     @Test
+    fun deviceApps_isSensitive() {
+        val spec = PermissionPolicy.spec("device.apps")
+        assertNotNull(spec)
+        assertEquals(PermissionPolicy.Risk.SENSITIVE, spec!!.risk)
+    }
+
+    @Test
+    fun deviceNormalCapabilities_areNormal() {
+        listOf(
+            "device.info",
+            "device.launch",
+            "device.battery",
+            "device.storage",
+            "device.connectivity",
+        ).forEach { id ->
+            val spec = PermissionPolicy.spec(id)
+            assertNotNull("missing spec $id", spec)
+            assertEquals("wrong risk for $id", PermissionPolicy.Risk.NORMAL, spec!!.risk)
+        }
+    }
+
+    @Test
     fun unknownCapability_returnsNull() {
         assertNull(PermissionPolicy.spec("does.not.exist"))
     }
